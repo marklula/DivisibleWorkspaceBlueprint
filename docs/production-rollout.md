@@ -81,9 +81,21 @@ Create a development-only release script with a dry run. Read the version from t
 | Deployment resources | Four BOM spreadsheets and disclaimer, 19 Catalyst templates, 42 wiring PDFs, 42 connection CSVs and their README |
 | Automation | Production build checks and manually triggered Pages workflow under `.github/workflows/` |
 
-- [ ] Explicitly retire `macros/DWS_Setup.js`, `macros/DWS_Wizard.js`, both legacy installation guides and `Divisible Workspaces Blueprint.pdf`. Verify the upstream Codec Pro audio configuration fix remains in the installer's deployment plan.
-- [ ] Exclude development tooling, tests, fixtures, simulation, qualification, localhost middleware, preview workflows, agent files, glossary, internal documentation, this release script and generated builds. Keep production validation code. Check all imports, package scripts and links after filtering.
-- [ ] Reject unknown files, symlinks, missing dependencies and accidental deletions. Produce a local review report with source and base SHAs, paths, hashes, additions, removals and test results. Repeating the export with the same inputs must produce the same Git tree.
+- [x] Explicitly retire `macros/DWS_Setup.js`, `macros/DWS_Wizard.js`, both legacy installation guides and `Divisible Workspaces Blueprint.pdf`. Verify the upstream Codec Pro audio configuration fix remains in the installer's deployment plan.
+- [x] Exclude development tooling, tests, fixtures, simulation, qualification, localhost middleware, preview workflows, agent files, glossary, internal documentation, this release script and generated builds. Keep production validation code. Check all imports, package scripts and links after filtering.
+- [x] Reject unknown files, symlinks, missing dependencies and accidental deletions. Produce a local review report with source and base SHAs, paths, hashes, additions, removals and test results. Repeating the export with the same inputs must produce the same Git tree.
+
+### Run the export
+
+From a clean `latest` checkout with Node.js 24 and npm on the path, run `node installer-site/release/export.mjs --dry-run`. The [exporter](../installer-site/release/export.mjs) fetches upstream, checks the reviewed base and populates a temporary detached worktree from committed files. It substitutes the production installer guide and Vite configuration and limits package scripts to release checks and builds.
+
+Review the JSON report in `.scratch/production/`, including every modification and removal. Run `node installer-site/release/export.mjs --create <source> <base> <tree>` with the three full hashes from that dry run. This repeats the checks and creates a local `release/1.0.0` branch with a single commit on upstream main. It leaves `latest` checked out and refuses to overwrite an existing release branch. If upstream advances, inspect its changes before updating the reviewed base. Keep the report local.
+
+### Phase 3 verification
+
+Two dry runs of `5f5d701` against `e0d3cf6` produced tree `e83fdcaf4b8123666b6f59ea0276e3f25052d762` with 186 files. The diff added 152, modified eight, removed five and retained 26 unchanged. The production inventory includes the PR build check and the manual official artifact workflow. Pages deployment remains in Phase 5.
+
+All 676 development tests, both hosted package checks, 14 macro syntax checks and the preview build passed. Each fresh export installed the locked dependencies, verified the runtime and links, checked Primary audio routing for both topologies on all three Codec families and built both the PR and official configurations with production services isolated. Vite reported large chunks. The upstream diff reported 4,804 whitespace warnings across 23 files, including CRLF line endings. Every flagged file matched its reviewed Git blob at `165ca17`. Preserve those bytes and review any new warning.
 
 ## 4. Test the candidate and prepare the PR
 
