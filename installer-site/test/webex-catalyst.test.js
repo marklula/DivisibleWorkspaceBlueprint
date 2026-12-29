@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { Readable } from 'node:stream';
 import test from 'node:test';
 
-import { localWebex, validationTemplate } from '../server/webex-local.mjs';
+import { validationTemplate } from '../scripts/runtime-inputs.mjs';
+import { localWebex } from '../server/webex-local.mjs';
 import { catalystReadPaths, catalystRestconfBase } from '../src/catalyst.js';
 import { validateWebexCatalyst, validationSource } from '../src/webex/validation.js';
 import { simulatedCodecs } from './fixtures/simulated-codec.js';

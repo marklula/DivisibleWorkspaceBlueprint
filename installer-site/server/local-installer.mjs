@@ -1,18 +1,6 @@
-import { readFile } from 'node:fs/promises';
-import { localPackageRevision, readPackage, runtimeSnapshot } from '../src/macro-source.js';
+import { readRuntime } from '../scripts/runtime-inputs.mjs';
 
 const loopbackAddresses = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
-
-/**
- * @param {URL} [directory] Macros directory for the installer checkout.
- * @returns {Promise<object>} Verified package and revision.
- */
-export async function readRuntime(directory = new URL('../../macros/', import.meta.url)) {
-  const snapshot = await readPackage(name => readFile(new URL(name, directory)));
-  const revision = await localPackageRevision(snapshot);
-  runtimeSnapshot(snapshot, revision);
-  return { ...snapshot, revision };
-}
 
 /**
  * @param {string} [codecDetails] Optional local sign-in data, served separately.

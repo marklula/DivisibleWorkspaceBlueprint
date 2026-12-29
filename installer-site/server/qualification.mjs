@@ -1,5 +1,5 @@
 import { parse } from 'acorn';
-import { readRuntime } from './local-installer.mjs';
+import { readRuntime } from '../scripts/runtime-inputs.mjs';
 import { runtimeSnapshot } from '../src/macro-source.js';
 import { installedPackage } from '../src/installed-package.js';
 import { stateRecord } from '../src/deployment-evidence.js';

@@ -134,8 +134,12 @@ export async function loadMainMacros(signal, run = {}) {
   if (run.revision !== pending?.revision) throw Error('Check the saved runtime revision.');
   if (!pending) {
     try {
-      const response = await fetch('https://api.github.com/repos/' + repository + '/commits/main', options);
-      const revision = response.ok && (await response.json()).sha;
+      // An open official installer must keep loading its own release after main advances.
+      let revision = import.meta.env?.BLUEPRINT_BUILD_SHA;
+      if (import.meta.env?.MODE !== 'official') {
+        const response = await fetch('https://api.github.com/repos/' + repository + '/commits/main', options);
+        revision = response.ok && (await response.json()).sha;
+      }
       if (typeof revision !== 'string' || !mainRevision.test(revision)) throw new Error();
       pending = { revision };
       pendingManifest.set(run, pending);

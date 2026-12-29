@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { validationTemplate } from '../scripts/runtime-inputs.mjs';
 import { canSaveDeploymentMacro } from '../src/runtime-package.js';
 import { codecMacroByteLimit } from '../src/capacity.js';
 import { codecHttpSettings, createWebexApi } from '../src/webex/api.js';
@@ -15,7 +15,6 @@ const devicePath = /^\/v1\/devices\/[a-z0-9_-]+(?:%3d|=){0,2}$/i;
 const organizationPath = /^\/v1\/organizations\/[a-z0-9_-]+(?:%3d|=){0,2}$/i;
 const accountCommand = /^\/v1\/xapi\/command\/UserManagement\.User\.(List|Add|Passphrase\.Set)$/;
 const commandPrefix = '/v1/xapi/command/';
-export const validationTemplate = readFileSync(new URL('../../macros/DWS_Validation.js', import.meta.url), 'utf8');
 const commands = new Set([...deploymentCommands, ...validationCommands]);
 const configPath = '/v1/deviceConfigurations';
 

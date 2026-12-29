@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readRuntime } from '../../server/local-installer.mjs';
+import { readRuntime } from '../../scripts/runtime-inputs.mjs';
 import { deployRoom } from '../../src/deploy.js';
 import { loadLocalMacros, loadMainMacros, runtimeSnapshot } from '../../src/macro-source.js';
 import { roomPlan } from '../../src/plan.js';

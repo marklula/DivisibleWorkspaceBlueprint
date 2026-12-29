@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { runInNewContext } from 'node:vm';
-import { validationTemplate } from '../../server/webex-local.mjs';
+import { validationTemplate } from '../../scripts/runtime-inputs.mjs';
 import { validationCommands } from '../../src/webex/validation.js';
 
 // Execute the actual generated helper with a simulated device-local xAPI.

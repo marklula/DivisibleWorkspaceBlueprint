@@ -3,7 +3,7 @@ import { EventEmitter } from 'node:events';
 import { Readable } from 'node:stream';
 import test from 'node:test';
 import { localWebex } from '../server/webex-local.mjs';
-import { readRuntime } from '../server/local-installer.mjs';
+import { readRuntime } from '../scripts/runtime-inputs.mjs';
 import { runtimeSnapshot } from '../src/macro-source.js';
 import { createWebexApi } from '../src/webex/api.js';
 import { qualificationScenario, simulatedWebex } from '../simulator/qualification.js';
