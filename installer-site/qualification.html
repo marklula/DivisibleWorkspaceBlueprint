@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Webex qualification · Divisible Workspace Blueprint Installer</title>
+    <link rel="icon" href="./src/site-icon.png">
+    <style>
+      main.frame { max-width: 960px; gap: 18px; padding-block: 36px; }
+      .actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+      #roles { display: grid; gap: 16px; margin-bottom: 18px; }
+      #status { line-height: 1.5; }
+      #status[data-error] { color: var(--restart-color); }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { text-align: left; padding: 9px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+      th { font-size: 14px; }
+      td { font-variant-numeric: tabular-nums; }
+      pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+      details { margin-top: 18px; }
+      summary { cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <main class="frame">
+      <header class="page-heading">
+        <p>Divisible Workspace Blueprint Installer</p>
+        <h1>Webex qualification</h1>
+        <p>Read an existing Cisco Rooms installation. This lab tool makes no changes to codecs or the switch. Samples cannot approve a release or complete Deployment Validation.</p>
+      </header>
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <h2 id="organization">Webex Sign-In</h2>
+            <p>Use the organization that owns the installed codecs. Access lasts only in this tab.</p>
+          </div>
+          <button id="login" class="primary" disabled>Sign in to Webex</button>
+          <button id="logout" hidden>Disconnect</button>
+        </div>
+        <form hidden>
+          <div id="roles">
+            <label>Room Architecture
+              <select id="count"><option value="2">Two-Way</option><option value="3">Three-Way</option></select>
+            </label>
+          </div>
+          <button type="submit" class="primary">Read installation</button>
+        </form>
+        <p id="status" role="status"></p>
+      </section>
+      <section class="panel" id="results" hidden>
+        <div class="panel-heading">
+          <div>
+            <h2>Latest sample</h2>
+            <p>Check the readings before changing room state. Save each sample before repeating the check.</p>
+          </div>
+          <button id="download">Save sanitized JSON</button>
+        </div>
+        <table aria-label="Readings by role"></table>
+        <details><summary>All readings and package comparisons</summary><pre></pre></details>
+      </section>
+    </main>
+    <script type="module" src="./src/qualification.js"></script>
+  </body>
+</html>

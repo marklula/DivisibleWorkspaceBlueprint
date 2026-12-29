@@ -1,0 +1,3 @@
+# Verify room operation after Deployment
+
+The Divisible Workspace Blueprint installer requires both successful Deployment and functional checks in Post Deployment before reporting a verified installation. The technician initiates every Combine and Split from Room Controls on the Primary Room Navigator, including during recovery, so the test exercises the controls users rely on and preserves [Primary ownership](0001-primary-owned-coordination.md). The installer reads device evidence and the technician confirms physical results because a saved Workspace State alone cannot establish that the intended rooms can see and hear one another.

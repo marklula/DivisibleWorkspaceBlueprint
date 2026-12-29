@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Divisible Workspace Blueprint Deployment Simulator</title>
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <header class="simulator-header">
+    <div>
+      <h1>Deployment Simulator</h1>
+      <p id="scenario-architecture" aria-live="polite"></p>
+    </div>
+    <div class="simulator-tools">
+      <button id="post-deployment" type="button" aria-controls="validation-setup" aria-expanded="false">Deployment Validation Simulator</button>
+      <label>Scenario
+        <select id="scenario">
+          <option value="">Successful deployment</option>
+          <option value="three-way">Three-Way deployment</option>
+          <option value="mtr">Microsoft Teams Rooms deployment</option>
+          <option value="node-2-startup-failed">Node 2 startup timeout, then full rerun</option>
+        </select>
+      </label>
+      <label class="simulator-pace"><input id="pace-deployment" type="checkbox" checked> Show progress at demo speed</label>
+      <button id="start-simulation" class="primary" type="button">Start simulation</button>
+    </div>
+  </header>
+  <div class="simulator-layout">
+    <div class="simulator-installation">
+      <div class="simulator-setup panel">
+        <h2>Test inputs</h2>
+        <p>Select the room setup shown above. Choose <strong>Local Workflow</strong> and select <strong>Use saved codec details</strong> at Local Sign-In.</p>
+        <p>For Switch Validation, use <code>simulator-switch</code> and <code>fixture-only</code>. Fill Configuration Options with sample values.</p>
+      </div>
+      <div id="simulator-notice" role="status" hidden></div>
+      <div class="installer-shell">
+        <aside class="installation-rail" aria-label="Installer navigation">
+          <div class="rail-brand">Divisible Workspace Blueprint</div>
+          <nav aria-label="Installation progress">
+            <div id="simulator-home-step" class="installation-steps workflow-rail">
+              <ol class="workflow-track">
+                <li class="workflow-rail-step" aria-current="step">
+                  <span class="workflow-step-row"><span class="workflow-step-marker" aria-hidden="true"></span><span>Home</span></span>
+                </li>
+              </ol>
+            </div>
+            <div id="simulator-steps" class="installation-steps workflow-rail" hidden></div>
+            <div class="rail-utilities">
+              <button id="simulator-resources" class="workflow-step-row rail-resources" type="button">Resources</button>
+            </div>
+          </nav>
+        </aside>
+        <main class="frame">
+          <section id="validation-setup" class="installer-page" hidden></section>
+          <section id="simulator-workflow" class="installer-page" aria-label="Installation workflow" hidden></section>
+          <div class="page-bottom">
+            <div class="panel page-actions workflow-actions" id="simulator-actions" hidden></div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <aside class="simulator-trace" aria-labelledby="trace-title">
+      <section id="simulator-navigator" aria-label="Simulated Room Navigator" hidden></section>
+      <header>
+        <div>
+          <h2 id="trace-title">Command log</h2>
+          <p id="trace-count">0 requests</p>
+        </div>
+        <button type="button" id="save-trace" disabled>Download log</button>
+      </header>
+      <p class="field-note">Credential fields are redacted. Request bodies are shown by size.</p>
+      <ol id="trace-entries" aria-label="Requests in issue order"></ol>
+    </aside>
+  </div>
+</body>
+</html>

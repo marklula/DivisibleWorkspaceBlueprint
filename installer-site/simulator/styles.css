@@ -1,0 +1,60 @@
+.simulator-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px clamp(16px, 3vw, 40px);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.simulator-header h1 { font-size: clamp(24px, 3vw, 32px); }
+.simulator-header p { margin-top: 5px; color: var(--muted); font-size: 13px; }
+.simulator-tools { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+.simulator-tools label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+.simulator-tools select { width: auto; max-width: 100%; }
+.simulator-tools .simulator-pace { display: flex; align-items: center; align-self: center; gap: 8px; }
+.simulator-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(330px, 31%); align-items: start; }
+.simulator-installation { min-width: 0; }
+.simulator-setup { padding: 16px 24px; border: 0; border-radius: 0; margin: 0; }
+.simulator-setup h2 { font-size: 16px; }
+.simulator-setup p { margin-top: 6px; font-size: 13px; }
+.simulator-layout .installer-shell { grid-template-columns: 198px minmax(0, 1fr); min-height: auto; }
+.simulator-layout .installer-shell:has(#simulator-workflow[hidden]) .installation-rail { height: auto; }
+.simulator-layout .frame { min-height: 0; padding-inline: clamp(16px, 2.4vw, 32px); padding-block-end: 24px; }
+.simulator-trace { position: sticky; top: 0; padding: 20px; background: var(--surface); border-inline-start: 1px solid var(--border); }
+.simulator-trace header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.simulator-trace h2 { font-size: 18px; }
+#trace-count { margin-block-start: 3px; font-size: 13px; color: var(--muted); }
+.simulator-trace .field-note { margin-block: 10px; }
+#trace-entries { max-height: 71vh; min-height: 120px; overflow-y: auto; list-style: none; padding: 0; margin: 0; border: 1px solid var(--border); border-radius: 8px; }
+#trace-entries li { display: grid; gap: 3px; padding: 10px 12px; }
+#trace-entries li + li { border-top: 1px solid var(--border); }
+#trace-entries p { font-size: 11px; color: var(--muted); }
+#trace-entries code { font-size: 12px; overflow-wrap: anywhere; }
+#trace-entries code + code { font-size: 11px; color: var(--muted); }
+#trace-entries strong { font-size: 11px; }
+#trace-entries li[data-result='Rejected'] strong { color: var(--negative-text-default); }
+@media (max-width: 1100px) {
+  .simulator-layout { grid-template-columns: minmax(0, 1fr); }
+  .simulator-trace { position: static; border-inline-start: 0; border-top: 1px solid var(--border); }
+  #trace-entries { max-height: 56vh; }
+}
+@media (max-width: 760px) { .simulator-layout .installer-shell { grid-template-columns: minmax(0, 1fr); } }
+
+#validation-setup .phase { padding-block: 12px; border-top: 1px solid var(--border); }
+#validation-setup .phase h3 { margin-bottom: 10px; }
+#validation-setup .check-row { margin-top: 8px; }
+#validation-setup > button { margin: 0 8px 12px 0; }
+#validation-setup .configuration-fields label, #simulator-navigator label { display: grid; gap: 6px; min-width: 0; }
+#validation-setup select, #simulator-navigator select { width: 100%; }
+#simulator-notice { padding: 12px 24px; background: var(--surface); }
+#simulator-navigator { display: grid; gap: 14px; padding-bottom: 20px; margin-bottom: 18px; border-bottom: 1px solid var(--border); }
+#simulator-navigator :is(p, details) { color: var(--muted); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+#simulator-navigator summary { cursor: pointer; color: var(--base-text-default); font-weight: 600; }
+.simulating-validation .simulator-trace { max-height: 100dvh; overflow: auto; }
+.simulating-validation .simulator-tools,
+.simulator-header:has(#post-deployment[aria-expanded="true"]) :is(#scenario-architecture, #post-deployment ~ *) { display: none; }
+@media (max-width: 1100px) {
+  .simulating-validation .simulator-trace { max-height: none; }
+}

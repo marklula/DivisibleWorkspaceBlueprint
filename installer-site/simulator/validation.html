@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deployment Validation Simulator · Divisible Workspace Blueprint</title>
+  <script>
+    const url = new URL('./', location.href);
+    url.search = location.search;
+    url.searchParams.set('validation', '1');
+    location.replace(url);
+  </script>
+</head>
+<body>
+  <a href="./?validation=1">Deployment Validation Simulator</a>
+</body>
+</html>
