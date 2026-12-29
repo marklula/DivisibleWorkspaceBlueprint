@@ -8,7 +8,7 @@ function fakeCodec({
   activeCalls = '0',
   platform = 'Codec Pro G2',
   experience = 'RoomOS',
-  roomOs = 'RoomOS 26.1.0',
+  roomOs = 'RoomOS 27.1.1',
   avIntegrator,
   switchResponse,
   switchError,
@@ -93,7 +93,7 @@ test('reads identity, hardware and macro inventory without polling configuration
   assert.deepEqual(await session.readChecks(), {
     platform: 'Codec Pro G2',
     experience: 'cisco',
-    roomOs: 'RoomOS 26.1.0',
+    roomOs: 'RoomOS 27.1.1',
     activeCalls: 0,
     macros: [{ name: 'DWS_Core', active: true }],
     peripherals: [
@@ -133,7 +133,13 @@ test('reports malformed or unavailable results as unknown', async () => {
 
 test('reads the reported software version and checks the installer minimum release', async () => {
   const cases = [
-    ['27.1', true],
+    ['27.1', null],
+    ['28.0', null],
+    ['RoomOS 27.1.0', false],
+    ['RoomOS 27.1.1', true],
+    ['ce27.1.1.0 b7224552262', true],
+    ['27.1.1invalid', null],
+    ['27.1.1.', null],
     ['ce27.1.2.4.b7224552262', true],
     [{ Value: 'RoomOS 27.10.1' }, true],
     ['RoomOS 28.0.0', true],
@@ -304,6 +310,11 @@ test('reads only scoped Catalyst status and distinguishes known failures from un
   });
   const scenarios = [
     [{ switchResponse: response('17.15a') }, 'verified'],
+    [{ switchResponse: response('17.15') }, 'verified'],
+    [{ switchResponse: response('18.0.1') }, 'verified'],
+    [{ switchResponse: response('17.14.99') }, 'failed'],
+    [{ switchResponse: response('17.15unknown') }, 'unavailable'],
+    [{ switchResponse: response('17') }, 'unavailable'],
     [{ switchResponse: response('17.9') }, 'failed'],
     [{ switchResponse: { StatusCode: '401' } }, 'failed'],
     [{ switchError: { data: { StatusCode: '403' } } }, 'failed'],
@@ -346,9 +357,9 @@ test('checks the third video input only for Three Way and reports known Primary 
   const threeWay = await session.readChecks(true);
   assert.deepEqual(threeWay.videoInputs, [true, true, false]);
   assert.match(primaryCompatibilityIssues(threeWay)[0], /video input 3/);
-  assert.match(primaryCompatibilityIssues({ roomOs: 'ce11.30.1' })[0], /11.31 or newer/);
+  assert.match(primaryCompatibilityIssues({ roomOs: 'ce11.30.1' })[0], /27\.1\.1 or newer/);
   assert.match(primaryCompatibilityIssues({ platform: 'Desk Pro' })[0], /supported codec models/);
-  assert.deepEqual(primaryCompatibilityIssues({ platform: 'Room Kit EQ', roomOs: 'RoomOS 26.1.0', videoInputs: [null] }), []);
+  assert.deepEqual(primaryCompatibilityIssues({ platform: 'Room Kit EQ', roomOs: 'RoomOS 27.1.1', videoInputs: [null] }), []);
   session.close();
 });
 

@@ -521,7 +521,7 @@ for (const topology of ['', 'three-way']) {
     const operations = [];
     const open = simulatedCodecs(reviewed, { operations, startEntry });
     const result = await deployRoom({ reviewed, open, credentials, wait: async () => {}, onProgress() {},
-      switchResult: { state: 'verified', model: reviewed.room.switchModel, serial: 'SIM-SWITCH-1' } });
+      switchResult: { state: 'verified', model: reviewed.room.switchModel, serial: 'SIM-SWITCH-1', version: '17.15' } });
     assert.equal(result.state, 'verified');
     for (const [index, target] of [reviewed.target, ...reviewed.settings.nodes].entries()) {
       assert.equal(await (await open(target, index)).runtimeRunning(), true);
@@ -560,7 +560,7 @@ test('N03 stages and starts the expanded package with real entries in both topol
     const operations = [];
     const open = simulatedCodecs(reviewed, { operations, startEntry });
     const result = await deployRoom({ reviewed, open, credentials, wait: async () => {},
-      switchResult: { state: 'verified', model: reviewed.room.switchModel, serial: 'SIM-SWITCH-1' } });
+      switchResult: { state: 'verified', model: reviewed.room.switchModel, serial: 'SIM-SWITCH-1', version: '17.15' } });
     assert.equal(result.state, 'verified');
     for (const [index, target] of [reviewed.target, ...reviewed.settings.nodes].entries()) {
       assert.equal(await (await open(target, index)).runtimeRunning(), true);

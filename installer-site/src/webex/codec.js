@@ -1,6 +1,6 @@
 import { stageManualAudio, validateWebexCatalyst } from './validation.js';
 import { peripheralStatusNames } from './peripheral-status.js';
-import { codecOperations } from '../device.js';
+import { codecOperations, minimumRoomOs } from '../device.js';
 
 export const deploymentCommands = Object.freeze([
   'Macros.Log.Get', 'Macros.Macro.Get', 'Macros.Macro.Save', 'Macros.Macro.Activate',
@@ -36,6 +36,22 @@ function statusValue(tree, path) {
   return path.reduce((branch, key) => typeof key === 'number'
     ? (Array.isArray(branch) ? branch : [branch]).find((entry) => Number(entry?.id) === key)
     : branch?.[key], tree);
+}
+
+// Gate account changes on Webex evidence for every selected Codec.
+export async function verifyWebexSoftware(api, targets, signal) {
+  await Promise.all(targets.map(async ({ id }, index) => {
+    const session = openWebexCodec(api, id, signal);
+    try {
+      const { supported } = await session.checkInstallerSoftware();
+      if (supported !== true) {
+        const role = index ? 'Node ' + index : 'Primary';
+        throw new Error('Verify RoomOS ' + minimumRoomOs + ' or newer on the ' + role + ' Codec through Webex.');
+      }
+    } finally {
+      session.close();
+    }
+  }));
 }
 
 export function openWebexCodec(api, id, signal) {

@@ -1,12 +1,13 @@
-import { catalystRestconfBase } from './catalyst.js';
+import { catalystRestconfBase, iosXeCompatible } from './catalyst.js';
 import { validationSignals } from './validation/signals.js';
 import { logEntries } from './deployment-evidence.js';
 
 const CONNECTION_RECOVERY =
   'Check the address and local network, allow local-network access for this site, trust the codec certificate in its Web UI, and verify the administrator credentials.';
 const switchStatusUrl = 'https://169.254.1.254/restconf/data/Cisco-IOS-XE-native:native?fields=version%3Bhostname';
-const roomOsVersion = /^(?:(?:room\s*os|ce)\s*)?(\d+)\.(\d+)/i;
-const installerRoomOsVersion = new RegExp(roomOsVersion.source + '\\b', roomOsVersion.flags);
+export const minimumRoomOs = '27.1.1';
+const roomOsMinimumParts = minimumRoomOs.split('.').map(Number);
+const roomOsVersion = /^(?:(?:room\s*os|ce)\s*)?(\d+)\.(\d+)\.(\d+)(?:\.\d+)?(?:[. ](?:[a-f\d]{7,40}|build))?$/i;
 
 export function normalizeHost(input) {
   const address = input.trim();
@@ -128,7 +129,7 @@ export function codecOperations(xapi, read, { enableDeployment, connected, camer
     readExperience: () => readCodecExperience(xapi, read),
     checkInstallerSoftware: async () => {
       const version = await readRoomOsVersion(xapi, read);
-      return { version, supported: versionAtLeast(version, 27, 1, installerRoomOsVersion) };
+      return { version, supported: roomOsCompatible(version) };
     },
     readActiveCalls: () => read(() => xapi.status.get('SystemUnit State NumberOfActiveCalls'), count),
     readChecks: (threeWay = false) => readCodecChecks(xapi, read, threeWay, peripherals),
@@ -330,13 +331,15 @@ export function codecModel(platform) {
   return supportedCodecModels.find((model) => model.toLowerCase() === name) ?? platform;
 }
 
-function versionAtLeast(value, minimumMajor, minimumMinor, pattern = /^(\d+)\.(\d+)/) {
-  if (typeof value !== 'string') return null;
-  const version = pattern.exec(value);
-  if (!version) return null;
-  const major = Number(version[1]);
-  const minor = Number(version[2]);
-  return major > minimumMajor || (major === minimumMajor && minor >= minimumMinor);
+export function roomOsCompatible(value) {
+  const match = typeof value === 'string' && roomOsVersion.exec(value.trim());
+  if (!match) return null;
+  const parts = match.slice(1).map(Number);
+  if (!parts.every(Number.isSafeInteger)) return null;
+  for (const [index, minimum] of roomOsMinimumParts.entries()) {
+    if (parts[index] !== minimum) return parts[index] > minimum;
+  }
+  return true;
 }
 
 function platformIssues(codec) {
@@ -345,13 +348,9 @@ function platformIssues(codec) {
     issues.push(codec.platform + ' is outside the Blueprint’s supported codec models.');
   }
   if (roomOsCompatible(codec.roomOs) === false) {
-    issues.push('The Blueprint requires RoomOS 11.31 or newer.');
+    issues.push('The Blueprint requires RoomOS ' + minimumRoomOs + ' or newer.');
   }
   return issues;
-}
-
-function roomOsCompatible(version) {
-  return versionAtLeast(version, 11, 31, roomOsVersion);
 }
 
 export function primaryCompatibilityIssues(codec) {
@@ -535,7 +534,7 @@ function decodeSwitch(response) {
   const native = JSON.parse(response.Body)['Cisco-IOS-XE-native:native'];
   const version = scalarText(native?.version);
   const hostname = scalarText(native?.hostname);
-  const supported = versionAtLeast(version, 17, 15);
+  const supported = iosXeCompatible(version);
   if (supported === null) return null;
   return supported
     ? { state: 'verified', version, hostname, message: 'Switch reachable from the Primary Codec.' }

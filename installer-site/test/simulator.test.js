@@ -125,7 +125,7 @@ test('N04 Local activation interruptions and changed libraries in both topologie
     const reviewed = { ...deploymentScenario(three ? 'three-way' : ''), macroFiles };
     await interruptActivation({
       reviewed, credentials: { nodes: codecCredentials, switch: switchCredentials, pin: '987654' },
-      switchResult: { state: 'verified', model: reviewed.room.switchModel, serial: 'SIM-SWITCH-1' },
+      switchResult: { state: 'verified', model: reviewed.room.switchModel, serial: 'SIM-SWITCH-1', version: '17.15' },
     }, () => {
       const connect = createCodecTransport(reviewed, createCommandTrace());
       return (device, _index, signal) => openCodecSession(connect, { ...codecCredentials, host: device.host },
@@ -139,7 +139,7 @@ test('N03 interrupts each Local save and both readbacks on fresh Two-Way and Thr
     const reviewed = { ...deploymentScenario(three ? 'three-way' : ''), macroFiles };
     const runs = await interruptStaging({
       reviewed, credentials: { nodes: codecCredentials, switch: switchCredentials, pin: '987654' },
-      switchResult: { state: 'verified', model: reviewed.room.switchModel, serial: 'SIM-SWITCH-1' },
+      switchResult: { state: 'verified', model: reviewed.room.switchModel, serial: 'SIM-SWITCH-1', version: '17.15' },
     }, () => {
       const connect = createCodecTransport(reviewed, createCommandTrace());
       return (device, _index, signal) => openCodecSession(connect, { ...codecCredentials, host: device.host },

@@ -6,6 +6,14 @@ export const catalystRestconfBase = 'https://169.254.1.254/restconf/';
 export const catalystReadPaths = Object.freeze([hardwarePath, nativePath + '?fields=hostname%3Binterface%2FVlan', interfacesPath]);
 export const expectedCatalystHostname = 'dws-switch';
 
+export function iosXeCompatible(value) {
+  const match = typeof value === 'string' && /^(\d+)\.(\d+)(?:\.\d+)?[a-z]?$/i.exec(value);
+  if (!match) return null;
+  const [major, minor] = match.slice(1).map(Number);
+  if (!Number.isSafeInteger(major) || !Number.isSafeInteger(minor)) return null;
+  return major > 17 || (major === 17 && minor >= 15);
+}
+
 function decode(response, key) {
   if (response?.status !== 200 || typeof response.body !== 'string') return null;
   try { return JSON.parse(response.body)?.[key] ?? null; } catch { return null; }
@@ -19,10 +27,12 @@ export async function inspectCatalyst(session, credentials, room) {
   const chassis = Array.isArray(inventory) ? inventory[0] : null;
   const model = chassis?.['part-number'];
   const serial = chassis?.['serial-number'];
-  const version = hardware?.['device-system-data']?.['software-version']?.match(/\bVersion\s+(\d+)\.(\d+)(?:\.(\d+))?/i);
+  const software = hardware?.['device-system-data']?.['software-version'];
+  const version = typeof software === 'string' && software.match(/\bVersion\s+([^,\s]+)/i)?.[1];
+  const versionSupported = iosXeCompatible(version);
   const native = decode(nativeResponse, 'Cisco-IOS-XE-native:native');
   const ports = decode(interfacesResponse, 'Cisco-IOS-XE-native:GigabitEthernet');
-  if (!model || !serial || !version || !native?.hostname || !Array.isArray(ports) ||
+  if (!model || !serial || versionSupported === null || !native?.hostname || !Array.isArray(ports) ||
       !Array.isArray(native.interface?.Vlan)) {
     return { state: 'unavailable', message: 'Could not verify the Catalyst through the Primary Codec. Verify the username and password details and retry.' };
   }
@@ -31,7 +41,6 @@ export async function inspectCatalyst(session, credentials, room) {
   const hostnameMatches = native.hostname === expectedCatalystHostname;
   if (!hostnameMatches) issues.push('The Catalyst hostname must be ' + expectedCatalystHostname + '.');
   if (model !== room.switchModel && !model.startsWith(room.switchModel + '-')) issues.push('The observed model ' + model + ' differs from the selected Catalyst.');
-  const versionSupported = Number(version[1]) > 17 || (Number(version[1]) === 17 && Number(version[2]) >= 15);
   if (!versionSupported) issues.push('The installed IOS XE version is below 17.15.');
   const vlan100 = native.interface.Vlan.find(({ name }) => Number(name) === 100);
   const managementVlanMatches = vlan100?.ip?.address?.primary?.address === '169.254.1.254' &&
@@ -54,7 +63,7 @@ export async function inspectCatalyst(session, credentials, room) {
   }
   if (mismatches.length) issues.push('Access mode or room VLAN is incorrect on port(s) ' + mismatches.join(', ') + '.');
   const checks = { hostname: hostnameMatches, iosXeVersion: versionSupported, vlans: managementVlanMatches && !mismatches.length };
-  const details = { model, serial, hostname: native.hostname, version: version.slice(1).filter(Boolean).join('.'), checks };
+  const details = { model, serial, hostname: native.hostname, version, checks };
   return issues.length ? { ...details, state: 'failed', message: issues.join(' ') +
     ' Repeat USB provisioning.' }
     : { ...details, state: 'verified', message: details.hostname + ' · ' + model + ' · IOS XE ' + details.version + ' · Room VLANs verified.' };

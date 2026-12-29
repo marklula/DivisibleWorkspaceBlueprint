@@ -1,6 +1,6 @@
 import { fingerprint, generatedFingerprints } from './installed-package.js';
-import { persistCatalyst } from './catalyst.js';
-import { codecModel, codecModelsForExperience, normalizeSerial, primaryCompatibilityIssues } from './device.js';
+import { iosXeCompatible, persistCatalyst } from './catalyst.js';
+import { codecModel, codecModelsForExperience, minimumRoomOs, normalizeSerial, primaryCompatibilityIssues, roomOsCompatible } from './device.js';
 import { supportedSwitches } from './prerequisites.js';
 import { roomPlan } from './plan.js';
 import { canSaveDeploymentMacro, stagingOrder } from './runtime-package.js';
@@ -136,6 +136,9 @@ function verifyObservation(target, observed, room, index) {
     throw new DeploymentError(observed.experience
       ? 'The codec Software Experience differs from Room Architecture.'
       : 'The codec did not report a supported Software Experience through PrimaryPlatformExperience.');
+  }
+  if (roomOsCompatible(observed.roomOs) !== true) {
+    throw new DeploymentError('Verify RoomOS ' + minimumRoomOs + ' or newer on this Codec.');
   }
   if (index) return;
   const issues = primaryCompatibilityIssues(observed);
@@ -292,7 +295,7 @@ export async function deployRoom({ reviewed, credentials, switchResult, saveSwit
       throw new DeploymentError(cloud ? 'Complete Local accounts, Switch Validation, and the Advanced Settings PIN first.'
         : 'Complete Local Sign-In, Switch Validation, and the Advanced Settings PIN first.');
     }
-    if (switchResult?.state !== 'verified' || !switchResult.serial ||
+    if (switchResult?.state !== 'verified' || !switchResult.serial || iosXeCompatible(switchResult.version) !== true ||
         (switchResult.model !== room.switchModel && !switchResult.model?.startsWith(room.switchModel + '-'))) {
       throw new DeploymentError('Complete Switch Validation for the selected Catalyst switch first.');
     }
@@ -307,9 +310,6 @@ export async function deployRoom({ reviewed, credentials, switchResult, saveSwit
       checkIdentity(await session.readIdentity(), device);
       const observed = index ? await session.readNodeChecks() : await session.readChecks(threeWay);
       verifyObservation(device, observed, room, index);
-      if ((await session.checkInstallerSoftware()).supported !== true) {
-        throw new DeploymentError('The codec does not report a supported RoomOS release.');
-      }
       await verifySettings(session, baseline);
       const baselineOffset = nextLogOffset(await session.readMacroLogs());
       if (baselineOffset === null) throw new DeploymentError('Could not read startup logs on the codec.');

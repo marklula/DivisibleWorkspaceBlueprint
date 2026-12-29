@@ -6,7 +6,7 @@ import codecProRear from './assets/codec-pro-rear.png';
 import codecProG2Rear from './assets/codec-pro-g2-rear.png';
 import teamsLogo from './assets/microsoft-teams.svg';
 import { expectedCatalystHostname, inspectCatalyst, persistCatalyst } from './catalyst.js';
-import { codecModelsForExperience, hasRequiredPeripherals, missingPeripherals, normalizeHost, normalizeSerial, openCodecSession } from './device.js';
+import { codecModelsForExperience, hasRequiredPeripherals, minimumRoomOs, missingPeripherals, normalizeHost, normalizeSerial, openCodecSession } from './device.js';
 import { ciscoPresenterMicrophoneOptions } from './configuration.js';
 import { isSpeaker, navigatorChoices, peripheralIdentityIssues } from './validation/equipment.js';
 import { deploymentSummaryTitle, mountGuide } from './validation/guide.js';
@@ -18,7 +18,7 @@ import { loadMainMacros } from './macro-source.js';
 import { supportedSwitches, switchConfigurationPath, switchModels } from './prerequisites.js';
 import { inspectAccounts, provisionAccounts, reviewAccountChanges, sharedAdminUsernames, verifyExistingAccount } from './webex/accounts.js';
 import { createWebexApi, sameWebexTarget } from './webex/api.js';
-import { deploymentCommands, openWebexCodec } from './webex/codec.js';
+import { deploymentCommands, openWebexCodec, verifyWebexSoftware } from './webex/codec.js';
 import { validateWebexCatalyst, validationCommands } from './webex/validation.js';
 import { createWebexSession } from './webex/oauth.js';
 import { wiringDiagrams } from './wiring-diagrams.js';
@@ -576,7 +576,7 @@ export function mountWorkflow({ root, rail, actions, openResources, connect, all
     const availableModels = availableCodecModels();
     return readiness.codecModels.length === count() && readiness.codecModels.every((model) => availableModels.includes(model));
   };
-  const accountChoiceComplete = () => accountSelectionConfirmed &&
+  const accountChoiceComplete = () => Boolean(accounts) && accountSelectionConfirmed &&
     (cloudAccountChoice === 'add-common' || sharedAdminUsernames(accounts).includes(existingAccountUsername));
   const selectedScreenConfiguration = () => screenConfigurations.find(([value]) => value === room.displays)?.[1];
   const switchPreparationComplete = () => switchPreparationChecked === switchPreparationTasks.length;
@@ -749,7 +749,9 @@ export function mountWorkflow({ root, rail, actions, openResources, connect, all
     if (stage === accountCheckStage && completeScope() && !busy) {
       accounts = undefined;
       void run('Reading local accounts…', async (signal) => {
-        const checked = await inspectAccounts(api, cloudScope(), signal);
+        const targets = cloudScope();
+        await verifyWebexSoftware(api, targets, signal);
+        const checked = await inspectAccounts(api, targets, signal);
         signal.throwIfAborted();
         accounts = checked;
         if (cloudAccountChoice === 'existing') {
@@ -1590,6 +1592,7 @@ export function mountWorkflow({ root, rail, actions, openResources, connect, all
       case webexSignInStage:
         return webexRequiredSteps();
       case accountCheckStage: {
+        if (!accounts) return ['Verify the RoomOS release on every selected Codec.'];
         if (accountChoiceComplete()) return [];
         const issues = accountFieldIssues(panel);
         if (issues.length) return issues;
@@ -1798,8 +1801,12 @@ export function mountWorkflow({ root, rail, actions, openResources, connect, all
     const intro = el('p');
     intro.append('Every codec requires a common ', el('strong', 'admin'), ' level user for the Divisible Workspace Blueprint to operate.');
     panel.append(intro);
-    if (!accounts && busy) panel.append(message);
-    if (accounts) {
+    if (!accounts) {
+      panel.append(message);
+      if (!busy) panel.append(button('Retry', () => showStage(accountCheckStage)));
+      return;
+    }
+    if (accounts.length) {
       const selected = scope();
       const cards = el('div', '', 'local-account-results');
       accounts.forEach(({ checked, accounts: users }, i) => {
@@ -2060,7 +2067,7 @@ export function mountWorkflow({ root, rail, actions, openResources, connect, all
         }
         if (softwareSupported !== true) {
           session.close();
-          const message = softwareSupported === false ? 'Update this Codec to the minimum software release, then reconnect.'
+          const message = softwareSupported === false ? 'Update this Codec to RoomOS ' + minimumRoomOs + ' or newer, then reconnect.'
             : 'Could not verify the Codec’s software release. Reconnect and try again.';
           return { ...evidence, message };
         }
@@ -2199,7 +2206,7 @@ export function mountWorkflow({ root, rail, actions, openResources, connect, all
     const tableScroll = el('div', '', 'codec-sign-in-table');
     tableScroll.append(statuses);
     const expected = softwareExperiences[room.experience].shortName;
-    verification.append(heading, el('p', `Each Codec must meet the minimum software release, report ${expected}, match its expected serial number, and verify local administrator access.`),
+    verification.append(heading, el('p', `Each Codec must run RoomOS ${minimumRoomOs} or newer, report ${expected}, match its expected serial number, and verify local administrator access.`),
       tableScroll, controls);
     panel.append(verification);
 

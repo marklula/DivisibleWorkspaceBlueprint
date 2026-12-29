@@ -15,7 +15,7 @@ import { nextLogOffset, startupEvidence } from '../src/deployment-evidence.js';
 import { roomPlan } from '../src/plan.js';
 import { deployRoom } from '../src/deploy.js';
 import { createWebexApi } from '../src/webex/api.js';
-import { deploymentCommands, openWebexCodec } from '../src/webex/codec.js';
+import { deploymentCommands, openWebexCodec, verifyWebexSoftware } from '../src/webex/codec.js';
 
 const sections = (key) => key.replace(/\[(\d+)\]/g, '.$1').split('.');
 
@@ -104,7 +104,7 @@ test('deploys over Webex for Two-Way and Three-Way, with source sent as a multil
       const open = (_device, index, signal) => openWebexCodec(api, 'webex-' + index, signal);
       const inputs = {
         reviewed, cloud: true, credentials: { nodes: codecCredentials, switch: switchCredentials, pin: '654321' },
-        switchResult: { state: 'verified', model: reviewed.room.switchModel, serial: 'SIM-SWITCH-1' },
+        switchResult: { state: 'verified', model: reviewed.room.switchModel, serial: 'SIM-SWITCH-1', version: '17.15' },
       };
       const fresh = () => {
         const transport = createCodecTransport(reviewed, createCommandTrace());
@@ -194,7 +194,7 @@ test('Codec Pro G2 Cloud staging reconciles Manual acknowledged by Webex but sti
       });
       const result = await deployRoom({
         reviewed, cloud: true, credentials: { nodes: codecCredentials, switch: switchCredentials, pin: '654321' },
-        switchResult: { state: 'verified', model: reviewed.room.switchModel, serial: 'SIM-SWITCH-1' },
+        switchResult: { state: 'verified', model: reviewed.room.switchModel, serial: 'SIM-SWITCH-1', version: '17.15' },
         async open(device, index, signal) {
           const session = await open(device, index);
           if (index) return session;
@@ -234,7 +234,7 @@ test('Primary Cloud staging reports a throttled settings batch without replay or
   });
   const result = await deployRoom({
     reviewed, cloud: true, credentials: { nodes: codecCredentials, switch: switchCredentials, pin: '654321' },
-    switchResult: { state: 'verified', model: reviewed.room.switchModel, serial: 'SIM-SWITCH-1' },
+    switchResult: { state: 'verified', model: reviewed.room.switchModel, serial: 'SIM-SWITCH-1', version: '17.15' },
     async open(device, index, signal) {
       const codec = openWebexCodec(api, 'webex-' + index, signal);
       return { ...await open(device, index), setSettings: codec.setSettings, setSetting: codec.setSetting, close: codec.close };
@@ -491,4 +491,20 @@ test('N12 Webex distinguishes missing idle preview data from active content and 
   instances = [{ SendingMode: 'LocalRemote' }];
   assert.equal(await session.validation.sharing(), 'Sending');
   session.close();
+});
+
+test('Webex requires supported RoomOS evidence for every Codec before account changes', async () => {
+  const devices = [{ id: 'primary' }, { id: 'node1' }, { id: 'node2' }];
+  for (const version of ['ce27.1.1.0.b7224552262', '27.1.0', '27.1', undefined]) {
+    const reads = [];
+    const api = { async status(id, names) {
+      reads.push([id, names]);
+      if (!version && id === 'node2') throw new Error('Unavailable');
+      return { SystemUnit: { Software: { Version: id === 'node2' ? version : 'RoomOS 27.1.1' } } };
+    } };
+    const check = verifyWebexSoftware(api, devices);
+    if (version?.startsWith('ce')) await check;
+    else await assert.rejects(check, /27\.1\.1.*Node 2/);
+    assert.deepEqual(reads, devices.map(({ id }) => [id, ['SystemUnit.Software.Version']]));
+  }
 });

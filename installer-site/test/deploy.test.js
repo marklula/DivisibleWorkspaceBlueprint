@@ -33,7 +33,7 @@ function setup(threeWay, scenario) {
   const operations = [];
   const progress = [];
   const args = {
-    reviewed, credentials, switchResult: { state: 'verified', model: reviewed.room.switchModel, serial: 'SIM-SWITCH-1' },
+    reviewed, credentials, switchResult: { state: 'verified', model: reviewed.room.switchModel, serial: 'SIM-SWITCH-1', version: '17.15' },
     activationHistory: new Map(), wait: async () => {},
     open: simulatedCodecs(reviewed, { scenario, operations }), onProgress: (event) => progress.push(event),
   };
@@ -488,4 +488,24 @@ test('deployment no longer reserves space for a Navigator account suffix', async
   const { args } = setup(false);
   args.credentials = { ...credentials, nodes: { ...credentials.nodes, username: 'a'.repeat(124) } };
   assert.equal((await deployRoom(args)).state, 'verified');
+});
+
+test('preflight rejects outdated or missing software evidence before writes', async () => {
+  for (const cloud of [true, false]) {
+    for (const role of ['primary', 'node', 'switch']) {
+      for (const version of ['outdated', 'incomplete', 'missing']) {
+        const { args, operations, progress } = setup(true);
+        args.cloud = cloud;
+        if (role === 'switch') {
+          args.switchResult.version = { outdated: '17.14.9', incomplete: '17' }[version];
+        } else {
+          const codec = role === 'primary' ? args.reviewed.primary : args.reviewed.nodeChecks[1].observed;
+          codec.roomOs = { outdated: '27.1.0', incomplete: '27.1' }[version];
+        }
+        assert.deepEqual(await deployRoom(args), { state: 'failed', writeAttempted: false });
+        assert.match(progress.at(-1).detail, role === 'switch' ? /Switch Validation/ : /RoomOS 27\.1\.1/);
+        assert.ok(!operations.some(([op]) => ['set', 'save', 'activate', 'restart'].includes(op)));
+      }
+    }
+  }
 });
