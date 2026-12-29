@@ -2,7 +2,10 @@ const scopes = [
   'spark-admin:devices_read', 'spark-admin:devices_write', 'spark:xapi_commands',
   'spark:xapi_statuses', 'spark:people_read', 'spark-admin:organizations_read',
 ].join(' ');
-const redirectUri = 'http://localhost:5180/';
+// Only the official build receives an approved hosted callback. Previews cannot sign in.
+const redirectUri = import.meta.env?.PROD
+  ? (import.meta.env.MODE === 'official' ? import.meta.env.VITE_INSTALLER_URL : undefined)
+  : 'http://localhost:5180/';
 const maxLifetime = 3 * 60 * 60 * 1000;
 const storageKey = 'divisible-workspace-blueprint-webex-session';
 const callbackType = 'blueprint-webex-callback';
@@ -64,9 +67,10 @@ function saveSession(session) {
 
 export function createWebexSession(clientId, onEnd, { qualification = false } = {}) {
   clientId = clientId?.trim();
-  const redirect = new URL(qualification ? '/' : location.pathname, location.origin);
-  const configured = Boolean(clientId && redirect.href === redirectUri &&
-    (!qualification || location.pathname === '/qualification.html'));
+  const address = location.origin + location.pathname;
+  const configured = Boolean(clientId && redirectUri && (qualification
+    ? !import.meta.env?.PROD && address === redirectUri + 'qualification.html'
+    : address === redirectUri));
   const requestedScopes = qualification ? scopes.split(' ').filter(scope => scope !== 'spark-admin:devices_write').join(' ') : scopes;
   const expiryMessage = 'Webex Sign-In expired. Sign in again.';
   let session = configured && !qualification ? savedSession(clientId) : undefined;
@@ -81,7 +85,7 @@ export function createWebexSession(clientId, onEnd, { qualification = false } = 
     cancelSignIn();
     clearTimeout(expiryTimer);
     session = undefined;
-    if (!qualification) saveSession();
+    if (configured && !qualification) saveSession();
     if (reason) onEnd(reason);
   }
 
@@ -116,7 +120,7 @@ export function createWebexSession(clientId, onEnd, { qualification = false } = 
     try {
       const authorization = new URL('https://webexapis.com/v1/authorize');
       authorization.search = new URLSearchParams({
-        client_id: clientId, redirect_uri: redirect.href,
+        client_id: clientId, redirect_uri: redirectUri,
         scope: requestedScopes,
         response_type: 'token', state, prompt: 'select_account',
       });
@@ -135,10 +139,10 @@ export function createWebexSession(clientId, onEnd, { qualification = false } = 
           if (response?.type === callbackType && response.state === state) finish(null, response);
         }
         function receive(event) {
-          if (event.source === popup && event.origin === redirect.origin) accept(event.data);
+          if (event.source === popup && event.origin === location.origin) accept(event.data);
         }
         function receiveBroadcast(event) {
-          if (event.origin === redirect.origin) accept(event.data);
+          if (event.origin === location.origin) accept(event.data);
         }
         const timeout = setTimeout(() => finish(new Error('Webex Sign-In timed out. Try again.')), 5 * 60_000);
         const checkClosed = channel ? undefined : setInterval(() => { if (popup.closed) cancel(); }, 1000);

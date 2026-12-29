@@ -95,7 +95,7 @@ export function createWebexApi(session, { local = false, validationTemplate, qua
     }
     const token = session.accessToken();
     if (!token) throw new Error('Sign in to Webex again.');
-    const destination = local ? '/webex/api' + url.pathname + url.search : url;
+    const destination = !import.meta.env?.PROD && local ? '/webex/api' + url.pathname + url.search : url;
     const response = await fetch(destination, {
       method, redirect: 'error', cache: 'no-store', credentials: 'omit',
       headers: { Authorization: 'Bearer ' + token, ...(body && {
