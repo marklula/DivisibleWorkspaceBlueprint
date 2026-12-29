@@ -1,3 +1,5 @@
+import { codecModelsForExperience } from './device.js';
+
 const repository = 'https://github.com/DevicesCoe/DivisibleWorkspaceBlueprint';
 const controlHub = { label: 'Open Collaboration Control Hub', href: 'https://admin.webex.com/' };
 
@@ -67,6 +69,15 @@ export function switchConfigurationPath(topology, switchModel) {
   const folder = switchConfigurationFolders.get(topology);
   if (!folder || !supportedSwitches(topology).some(([model]) => model === switchModel)) return undefined;
   return folder + '/' + switchModel + '/ciscortr.cfg';
+}
+
+export function wiringDiagramFilename({ topology, switchModel, experience }, model) {
+  if (!['cisco', 'mtr'].includes(experience) || !codecModelsForExperience(experience).includes(model) ||
+      !switchConfigurationPath(topology, switchModel)) return undefined;
+  const family = { 'Codec EQ': 'EQ', 'Codec Pro': 'G1', 'Codec Pro G2': 'G2' }[model];
+  const ports = switchModel.split('-').at(-1);
+  const layout = topology === 'three-way' ? '3W' : '2W';
+  return layout + '-' + family + '-' + ports + (experience === 'mtr' ? '-MTR' : '') + '.pdf';
 }
 
 export function switchConfigurationPaths() {

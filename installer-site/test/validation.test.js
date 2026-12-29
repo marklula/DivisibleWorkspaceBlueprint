@@ -202,3 +202,10 @@ test('AT04/05: explicit equipment choices and verified simulator handoff without
   assert.deepEqual(run.design.deployment.slice(-3), ['Node 1 · startup', 'Node 2 · startup', 'Primary · startup']);
   assert.doesNotMatch(JSON.stringify(run), /credentials|fixture-only|password|const ports/);
 });
+
+test('report links the Pro wiring on upstream main and omits unavailable links', async () => {
+  const { run } = await fixture();
+  const report = wiring => JSON.stringify(reportDefinition({ ...run, design: { ...run.design, wiring } }));
+  assert.ok(report('3W-G1-12P.pdf').includes('https://github.com/DevicesCoe/DivisibleWorkspaceBlueprint/blob/main/wire-diagrams/3W-G1-12P.pdf'));
+  assert.doesNotMatch(report(undefined), /wire-diagrams\/|undefined/);
+});

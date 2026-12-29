@@ -1,5 +1,7 @@
 ## Divisible Workspace Blueprint
 
+**[Launch Web Installer](https://devicescoe.github.io/DivisibleWorkspaceBlueprint/)**
+
 The Divisible Workspaces Blueprint provides a drastically simplified installation for two-way and three-way combinable workspaces while leveraging Cisco Pro Series Microphones. This solution leverages the flexibility and customization capabilities within Room OS on Cisco Video Devices to provide a simplified **"art of the possible"** blueprint. 
 
 Important Considerations:
@@ -113,10 +115,10 @@ You can import these files directly into Cisco Commerce Workspace (CCW) and modi
 #### Bill of Material Examples
 | Codec | # of Rooms | Link to BOM | 
 |---|---|---|
-| Codec EQ | Two Way | [BOM](https://github.com/DevicesCoe/DivisibleWorkspace/blob/main/bom/2W-KitEQ.xlsx) |
-| Codec EQ | Three Way | [BOM](https://github.com/DevicesCoe/DivisibleWorkspace/blob/main/bom/3W-KitEQ.xlsx) |
-| Codec Pro G2 | Two Way | [BOM](https://github.com/DevicesCoe/DivisibleWorkspace/blob/main/bom/2W-ProG2.xlsx) |
-| Codec Pro G2 | Three Way | [BOM](https://github.com/DevicesCoe/DivisibleWorkspace/blob/main/bom/3W-ProG2.xlsx) |
+| Codec EQ | Two Way | [BOM](https://github.com/DevicesCoe/DivisibleWorkspaceBlueprint/blob/main/bom/2W-KitEQ.xlsx) |
+| Codec EQ | Three Way | [BOM](https://github.com/DevicesCoe/DivisibleWorkspaceBlueprint/blob/main/bom/3W-KitEQ.xlsx) |
+| Codec Pro G2 | Two Way | [BOM](https://github.com/DevicesCoe/DivisibleWorkspaceBlueprint/blob/main/bom/2W-ProG2.xlsx) |
+| Codec Pro G2 | Three Way | [BOM](https://github.com/DevicesCoe/DivisibleWorkspaceBlueprint/blob/main/bom/3W-ProG2.xlsx) |
 
 ## Wire Diagrams
 
@@ -170,13 +172,13 @@ Download the switch configuration based on your design:
 ---
 ## User Guide
 
-Access the end user documentation here: [End User Guide](https://github.com/DevicesCoe/DivisibleWorkspace/blob/main/EndUserGuide.pdf)
+Access the end user documentation here: [End User Guide](https://github.com/DevicesCoe/DivisibleWorkspaceBlueprint/blob/main/EndUserGuide.pdf)
   
 ---
 
 ## Administrator Guide
 
-Access the end user documentation here: [Admin Guide](https://github.com/DevicesCoe/DivisibleWorkspace/blob/main/AdministratorGuide.pdf)
+Access the end user documentation here: [Admin Guide](https://github.com/DevicesCoe/DivisibleWorkspaceBlueprint/blob/main/AdministratorGuide.pdf)
   
 ---
 ## FAQ

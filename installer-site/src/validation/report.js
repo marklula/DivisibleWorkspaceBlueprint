@@ -43,7 +43,7 @@ export function reportDefinition(run, fields = {}) {
       ['Installation time', timestamp.format(run.created)], ['Installer', installer.version + ' · ' + design.workflow],
       ['Software Experience', design.experience === 'mtr' ? 'Microsoft Teams Rooms' : 'Cisco Rooms'],
       ['Room Architecture', (design.rooms.length === 3 ? 'Three-Way' : 'Two-Way') + ' · ' + design.displays + ' main display(s)'],
-      ['Wiring reference', design.wiring],
+      ['Wiring reference', design.wiring ?? '—'],
       ['Link-Local Switch', design.switchModel + ' · ' + design.switchSerial + ' · IOS XE ' + design.ios],
       ['Automation', design.automation], ['Presenter Microphone', design.microphone],
       ['Presenter Reinforcement', presenterReinforcementEnabled(design) ? 'On' : 'Off'], ...metadata,
@@ -73,7 +73,8 @@ export function reportDefinition(run, fields = {}) {
   }
   const resources = [{ text: 'Resources', style: 'sectionTitle' }];
   for (const [text, link] of [['End User Guide', repo + '/blob/main/EndUserGuide.pdf'],
-    ['Wiring diagram', repo + '/blob/main/wire-diagrams/' + design.wiring], ['Webex community', 'https://eurl.io/#nakTe_Vn3'],
+    ...(design.wiring ? [['Wiring diagram', repo + '/blob/main/wire-diagrams/' + design.wiring]] : []),
+    ['Webex community', 'https://eurl.io/#nakTe_Vn3'],
     ['License', repo + '/blob/main/LICENSE.txt']]) resources.push({ text, link, decoration: 'underline', color: '#155985' });
   content.push({ stack: resources, unbreakable: true });
   content.push({ ...introduction(), margin: [0, 12, 0, 16] });

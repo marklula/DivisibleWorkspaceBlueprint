@@ -15,7 +15,7 @@ import { deployRoom } from './deploy.js';
 import { renderDeploymentProgress } from './deployment-progress.js';
 import { setDropdownOptions } from './dropdown.js';
 import { loadMainMacros } from './macro-source.js';
-import { supportedSwitches, switchConfigurationPath, switchModels } from './prerequisites.js';
+import { supportedSwitches, switchConfigurationPath, switchModels, wiringDiagramFilename } from './prerequisites.js';
 import { inspectAccounts, provisionAccounts, reviewAccountChanges, sharedAdminUsernames, verifyExistingAccount } from './webex/accounts.js';
 import { createWebexApi, sameWebexTarget } from './webex/api.js';
 import { deploymentCommands, openWebexCodec, verifyWebexSoftware } from './webex/codec.js';
@@ -303,16 +303,6 @@ function detailList(rows) {
     details.append(field);
   }
   return details;
-}
-
-function wiringDiagramFilename({ topology, switchModel, experience }, codecModel) {
-  if (!codecModelsForExperience(experience).includes(codecModel)) return undefined;
-  const family = codecModel === 'Codec EQ' ? 'EQ' : codecModel === 'Codec Pro G2' ? 'G2' : '';
-  const ports = switchModel.match(/-(\d+)P$/)?.[1];
-  if (!family || !ports) return undefined;
-  const layout = topology === 'three-way' ? '3W' : '2W';
-  const suffix = experience === 'mtr' ? '-MTR' : '';
-  return layout + '-' + family + '-' + ports + 'P' + suffix + '.pdf';
 }
 
 function list(items) {
