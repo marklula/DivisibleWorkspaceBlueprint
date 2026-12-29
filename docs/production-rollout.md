@@ -36,7 +36,7 @@ The isolated export yielded 292 files. Verification confirmed one root commit, n
 - [x] Create `latest` as an orphan branch with the commit message `Initialize Divisible Workspace Blueprint 1.0.0 development baseline`. Verify one commit, zero parents, no shared ancestry with `codex`, and a file-by-file diff containing only approved exclusions and additions. Never merge the local archive into the fork.
 - [x] Rename the existing DevicesCoe remote to `upstream` and add the marklula fork as `origin`. Set the default push remote to `origin`. Make `latest` active in the development workspace after preserving local files. Verify the local installer still runs.
 - [x] **Owner push 1** — the fork's `latest` matched the local root commit `0a85ff7` and was the default branch. Local tracking points to `origin/latest`.
-- [ ] Confirm Pages remains disabled in the fork's settings.
+- [x] The fork's Pages settings showed GitHub Pages disabled with no source branch selected.
 
 ## 2. Prepare the installer on latest
 
@@ -61,11 +61,13 @@ Webex and analytics checks used simulated sign-in, mocked Webex responses and in
 ### Production service configuration
 
 - [x] The owner confirmed an existing production Webex integration is ready for reuse.
-- [ ] Verify the existing integration has the six README scopes and the exact redirect URI `https://devicescoe.github.io/DivisibleWorkspaceBlueprint/`. Set the upstream Actions variable `INSTALLER_URL` to that URI and store the integration's public client ID as `WEBEX_CLIENT_ID`.
+- [x] Set and verified the upstream Actions variable `INSTALLER_URL` as `https://devicescoe.github.io/DivisibleWorkspaceBlueprint/`. Upstream Pages remains disabled pending publication.
+- [x] Confirmed that the upstream repository secrets `WEBEX_CLIENT_ID` and `APTABASE_EU` exist. GitHub hides their values. Both were left unchanged.
+- [ ] Confirm that `WEBEX_CLIENT_ID` corresponds to the intended production integration. The visible **DWS Installer** registration has all six README scopes. Its Pages redirect uses `DevicesCoe.github.io`. Verify that Webex accepts the installer's lowercase `devicescoe.github.io` callback before relying on Cloud Workflow.
 - [ ] Verify Cloud Workflow access for the intended Webex organizations. The Webex portal distinguishes organization access from [public App Hub distribution](https://developer.webex.com/app-hub/docs/app-hub-submission-process). Publishing the Pages site alone does not verify external access.
 - [x] Update `src/webex/oauth.js` so sign-in and callback both use the approved address, including the project path. Verify state, popup origin, denial, expiry, logout and direct browser access to Webex. Keep Cloud Workflow exclusively on Webex APIs, including account verification. Never fall back to direct Codec access. Local Workflow retains direct sign-in. Pages performs read-only Switch Validation.
 - [x] The owner confirmed privacy approval for the planned production events. Tests covered the official URL and build, event counts, retry deduplication, exclusions and continued operation when requests fail. See the [analytics plan](installer-analytics.md).
-- [ ] Set `APTABASE_EU` to the approved browser App Key and verify the [upstream settings](../installer-site/README.md#production-service-configuration). Exclude client secrets, tokens and administrative keys.
+- [ ] Verify that `APTABASE_EU` contains the approved browser App Key during the [official build](../installer-site/README.md#production-service-configuration). Exclude client secrets, tokens and administrative keys.
 
 ## 3. Automate the production file selection
 
