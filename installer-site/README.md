@@ -89,7 +89,7 @@ Run `npm run build` to generate the Pages site in `dist/`. Run `npm run preview`
 
 ### Production service configuration
 
-1. [Create a Webex integration](https://developer.webex.com/my-apps/new/integration) named **Divisible Workspace Blueprint Installer (Production)**. Use the [six scopes above](#configure-webex-sign-in) and the single redirect URI `https://devicescoe.github.io/DivisibleWorkspaceBlueprint/`. Keep the trailing slash. Keep the localhost integration separate.
+1. [Create a Webex integration](https://developer.webex.com/my-apps/new/integration) named **Divisible Workspace Blueprint Installer**. Use the [six scopes above](#configure-webex-sign-in) and the single redirect URI `https://devicescoe.github.io/DivisibleWorkspaceBlueprint/`. Keep the trailing slash. Keep the localhost integration separate.
 2. In the upstream repository's [Actions variables](https://github.com/DevicesCoe/DivisibleWorkspaceBlueprint/settings/variables/actions), set `INSTALLER_URL` to that same URI.
 3. In the upstream repository's [Actions secrets](https://github.com/DevicesCoe/DivisibleWorkspaceBlueprint/settings/secrets/actions), set `WEBEX_CLIENT_ID` to the production Client ID and `APTABASE_EU` to the approved Aptabase App Key. Both values are visible in the browser build. Never supply a Webex client secret, access token or administrative key.
 
