@@ -35,7 +35,8 @@ The isolated export yielded 292 files. Verification confirmed one root commit, n
 - [x] Prepare the snapshot in an isolated directory from reviewed files. Honor the pending deletions of `CloudInstallationGuide.pdf` and `PremiseInstallationGuide.pdf`. Keep the simulator, tests, qualification tools, reusable agent guidance, engineering documents and this plan. Exclude `agents/memory/`, scratch files, real environment files, local settings, device data, captures, generated output, dependencies and macOS metadata. Add root ignore rules and check references to excluded files.
 - [x] Create `latest` as an orphan branch with the commit message `Initialize Divisible Workspace Blueprint 1.0.0 development baseline`. Verify one commit, zero parents, no shared ancestry with `codex`, and a file-by-file diff containing only approved exclusions and additions. Never merge the local archive into the fork.
 - [x] Rename the existing DevicesCoe remote to `upstream` and add the marklula fork as `origin`. Set the default push remote to `origin`. Make `latest` active in the development workspace after preserving local files. Verify the local installer still runs.
-- [ ] **Owner push 1** — publish only `latest` to `origin` with tracking. Compare the remote SHA to the local root commit, then set the fork's default branch to `latest`. Keep fork Pages disabled.
+- [x] **Owner push 1** — the fork's `latest` matched the local root commit `0a85ff7` and was the default branch. Local tracking points to `origin/latest`.
+- [ ] Confirm Pages remains disabled in the fork's settings.
 
 ## 2. Prepare the installer on latest
 
@@ -49,11 +50,20 @@ Make the following changes in small, testable commits. Keep behavior shared betw
 | Room choices | Preserve Two-Way and Three-Way, with 8-port switches limited to Two-Way. Keep Cisco Rooms on EQ, Pro and Pro G2, Microsoft Teams Rooms on Pro G2, and Zoom Signed In as a wiring option only. Require AV Integrator on Primary EQ. Verify Pro G1 diagram selection and report URLs, including the shared G2 Teams and Zoom diagrams. |
 | Public references | Add **Launch Web Installer** near the top of the README. Correct the four BOM and two guide links pointing to `DevicesCoe/DivisibleWorkspace`. Check the rendered README, Resources, reports and downloads against upstream `main`. Bundle wiring and switch inputs from the same approved checkout. Flag any missing path, wrong case, undefined filename, development URL or fork dependency. Preserve license notices, the permission scopes and analytics disclosure. |
 
+### Local verification
+
+The installer changes through `7f3a080` passed 672 Node tests, both hosted package checks and syntax checks for all 14 macro files. The checks covered software minimums, wiring selection, missing or changed runtime files and retries after upstream changes. Both preview and official builds succeeded using Node 24 and existing dependencies. Repeat with a clean `npm ci` in Phase 4.
+
+The isolated official build used test settings and omitted the development server, simulator and qualification entry point. It contained 19 Catalyst configurations, 42 wiring PDFs and the license. The browser preview under `/DivisibleWorkspaceBlueprint/` rendered the launch link, both upstream guide links and 49 wiring links for 42 distinct PDFs. **Start installation** opened Room Architecture. The public launch destination awaits publication.
+
+Webex and analytics checks used simulated sign-in, mocked Webex responses and intercepted SDK requests. No live accounts, rooms or analytics data were changed. Verify live sign-in and read-only discovery after deployment.
+
 ### Production service configuration
 
 - [ ] Register a dedicated [Webex integration](https://developer.webex.com/admin/docs/integrations) with the six README scopes. Set the redirect and Actions variable `INSTALLER_URL` to exactly `https://devicescoe.github.io/DivisibleWorkspaceBlueprint/`. Store the public client ID as `WEBEX_CLIENT_ID`. Keep the localhost integration separate.
-- [ ] Update `src/webex/oauth.js` so sign-in and callback both use the approved address, including the project path. Verify state, popup origin, denial, expiry, logout and direct browser access to Webex. Keep Cloud Workflow exclusively on Webex APIs, including account verification. Never fall back to direct Codec access. Local Workflow retains direct sign-in. Pages performs read-only Switch Validation.
-- [ ] Confirm privacy approval before configuring `APTABASE_EU`. Limit analytics to the official URL and build. Verify event counts, retry deduplication and exclusions with intercepted requests. A failed analytics request must leave installation usable. Follow the [analytics plan](installer-analytics.md). Only browser-safe configuration may enter the bundle. Exclude client secrets, tokens and administrative keys.
+- [x] Update `src/webex/oauth.js` so sign-in and callback both use the approved address, including the project path. Verify state, popup origin, denial, expiry, logout and direct browser access to Webex. Keep Cloud Workflow exclusively on Webex APIs, including account verification. Never fall back to direct Codec access. Local Workflow retains direct sign-in. Pages performs read-only Switch Validation.
+- [x] The owner confirmed privacy approval for the planned production events. Tests covered the official URL and build, event counts, retry deduplication, exclusions and continued operation when requests fail. See the [analytics plan](installer-analytics.md).
+- [ ] Set `APTABASE_EU` to the approved browser App Key and verify the [upstream settings](../installer-site/README.md#production-service-configuration). Exclude client secrets, tokens and administrative keys.
 
 ## 3. Automate the production file selection
 
