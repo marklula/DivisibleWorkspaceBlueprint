@@ -10,7 +10,7 @@ const read = path => readFileSync(new URL(path, root), 'utf8');
 const entries = inventory().map(path => [path, '100644']);
 const retired = ['CloudInstallationGuide.pdf', 'PremiseInstallationGuide.pdf', 'Divisible Workspaces Blueprint.pdf',
   'macros/DWS_Setup.js', 'macros/DWS_Wizard.js'];
-const base = new Map(['LICENSE.txt', ...retired].map(path => [path, path]));
+const base = new Map(inventory().map(path => [path, path]));
 
 function inputs() {
   const paths = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' }).split('\0').slice(0, -1);
@@ -37,6 +37,23 @@ test('export selects only production inputs and maps the production configuratio
   assert.deepEqual(Object.keys(scripts), ['check:release', 'build:check', 'build:official']);
   checkInventory(entries);
   checkLinks([...selected.keys()], p => read(selected.get(p)));
+});
+
+test('production export retains the manual Pages deployment and revision check', () => {
+  const { selected } = selectFiles(inputs(), base);
+  const workflow = read(selected.get('.github/workflows/build-official-installer.yml'));
+  assert.match(workflow, /github\.repository == 'DevicesCoe\/DivisibleWorkspaceBlueprint'/);
+  assert.match(workflow, /github\.ref == 'refs\/heads\/main'/);
+  assert.match(workflow, /"\$EXPECTED_SHA" != "\$GITHUB_SHA"/);
+  assert.match(workflow, /deploy:\s+if: inputs\.publish\s+needs: build/);
+  assert.match(workflow, /uses: actions\/deploy-pages@[0-9a-f]{40}/);
+});
+
+test('rejects upstream removals even for files retired in 1.0.0', () => {
+  const source = inputs();
+  const oldBase = new Map(base);
+  for (const path of retired) oldBase.set(path, path);
+  assert.throws(() => selectFiles(source, oldBase), /removals/);
 });
 
 test('rejects unknown inputs, unexpected upstream deletions, license changes and missing dependencies', () => {

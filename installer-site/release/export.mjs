@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -8,8 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { checkInventory, checkVersions, inventory, scripts } from '../scripts/check-release.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const reviewedBase = 'e0d3cf6c4d7532a0ac222558f72da572e4f10d91';
-const reviewedSource = '165ca17356bd8caba3a08d2699d2c8e5f61f8a88';
+const reviewedBase = '76fa0ecb5ba0fb996e072c5e7fce76bd660cb36d';
 const remote = 'https://github.com/DevicesCoe/DivisibleWorkspaceBlueprint';
 const options = { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 };
 const git = (cwd, args, input) => execFileSync('git', ['-c', 'core.autocrlf=false', ...args],
@@ -17,10 +16,6 @@ const git = (cwd, args, input) => execFileSync('git', ['-c', 'core.autocrlf=fals
 const repo = (...args) => git(root, args);
 const jsonAt = (sha, path) => JSON.parse(repo('show', sha + ':' + path));
 const site = 'installer-site/';
-const retired = [
-  'CloudInstallationGuide.pdf', 'Divisible Workspaces Blueprint.pdf', 'PremiseInstallationGuide.pdf',
-  'macros/DWS_Setup.js', 'macros/DWS_Wizard.js',
-];
 const replacements = new Map([
   [site + 'README.md', site + 'release/README.md.in'],
   [site + 'vite.config.js', site + 'vite.production.js'],
@@ -58,7 +53,7 @@ export function selectFiles(source, base) {
     if (/^installer-site\/src\/assets\/wire-diagrams\/(?:fullres\/)?[23]W-(?:EQ|G2)-(?:8|12|24)P\.(?:png|webp)$/.test(path)) continue;
     throw Error('Unclassified input: ' + path);
   }
-  assert.deepEqual([...base.keys()].filter(path => !selected.has(path)).sort(), retired, 'Review upstream removals');
+  assert.deepEqual([...base.keys()].filter(path => !selected.has(path)), [], 'Review upstream removals');
   assert.equal(selected.get('LICENSE.txt'), base.get('LICENSE.txt'), 'Review license changes');
   return { selected, excluded: [...excluded].sort() };
 }
@@ -94,17 +89,8 @@ function buildCandidate(directory, source, base, selected) {
     const status = !old ? 'added' : !oid ? 'removed' : old === oid ? 'unchanged' : 'modified';
     changes.push({ path, status, old, oid });
   }
-  // Some reviewed inputs contain CRLF or trailing spaces, including byte-sensitive runtime sources.
-  const diff = spawnSync('git', ['diff', '--check', base, tree], { ...options, cwd: directory });
-  if (diff.status !== 0 && diff.status !== 2) throw Error(diff.stderr || 'Unable to check diff');
-  const warnings = diff.stdout.split('\n').filter(line => line && !line.startsWith('+'));
-  const original = entries(reviewedSource);
-  for (const warning of warnings) {
-    const path = warning.split(':')[0];
-    assert.ok(selected.has(path) && selected.get(path) === original.get(path) &&
-      warning.endsWith(': trailing whitespace.'), 'New diff warning: ' + warning);
-  }
-  if (diff.status) assert.ok(warnings.length);
+  // Production already contains the reviewed legacy formatting. Check only new changes.
+  run('diff', '--check', base, tree);
   const checks = verify(directory);
   assert.equal(run('write-tree'), tree);
   run('diff', '--exit-code', '--quiet');
@@ -114,7 +100,7 @@ function buildCandidate(directory, source, base, selected) {
     assert.equal(oid, file.oid, 'Checkout bytes differ: ' + file.path);
     file.sha256 = createHash('sha256').update(bytes).digest('hex');
   }
-  return { tree, changes, checks, inheritedWhitespace: warnings };
+  return { tree, changes, checks };
 }
 
 function verify(directory) {
@@ -177,6 +163,7 @@ function main(args) {
   repo('worktree', 'add', '--quiet', '--detach', '--no-checkout', directory, base);
   try {
     const report = { version, source, base, branch, excluded, ...buildCandidate(directory, source, base, selected) };
+    const unchanged = report.tree === repo('rev-parse', base + '^{tree}');
     assert.equal(cleanLatest(), source);
     assert.equal(repo('rev-parse', 'upstream/main'), base);
     const reports = join(root, '.scratch', 'production');
@@ -184,6 +171,7 @@ function main(args) {
     const path = join(reports, version + '-' + source.slice(0, 12) + (create ? '-candidate' : '-dry-run') + '.json');
     if (create) {
       assert.equal(report.tree, args[3], 'The candidate differs from the reviewed tree');
+      assert.ok(!unchanged, 'No production changes to release');
       assert.equal(repo('ls-remote', 'upstream', 'refs/heads/main').split('\t')[0], base, 'Upstream changed during export');
       git(directory, ['commit', '--quiet', '-m', 'Release Divisible Workspace Blueprint ' + version]);
       report.commit = git(directory, ['rev-parse', 'HEAD']);
@@ -193,7 +181,8 @@ function main(args) {
     }
     writeFileSync(path, JSON.stringify(report, null, 2) + '\n');
     console.log('Report:', path);
-    console.log('Verified', selected.size, 'files. Inherited whitespace warnings:', report.inheritedWhitespace.length);
+    console.log('Verified', selected.size, 'files.');
+    if (unchanged) return console.log('No production changes to release.');
     console.log(create ? branch + ' ' + report.commit : 'After review: --create ' + [source, base, report.tree].join(' '));
   } finally {
     // Only this process's unique scratch checkout is removed, including its dependencies and dist.
